@@ -686,7 +686,7 @@ function AttackHit()
     bladehit = cac
     if #bladehit > 0 then
       pcall(function()
-        ReplicatedStorage.RigControllerEvent:FireServer("weaponChange", tostring(GetBladeHit()))
+        local _wb = GetBladeHit() if _wb then ReplicatedStorage.RigControllerEvent:FireServer("weaponChange", _wb.Name) end
         ReplicatedStorage.RigControllerEvent:FireServer("hit", bladehit, i, "")
       end)
     end
@@ -705,7 +705,6 @@ local function AttackDistance()
 end
 
 local function FastAttack()
-  while getgenv().FastAttack do task.wait()
     pcall(function()
       local CF = debug.getupvalues(require(Player.PlayerScripts.CombatFramework))[2]
       local AC = CF.activeController
@@ -719,18 +718,25 @@ local function FastAttack()
       if AC.humanoid and AC.humanoid.AutoRotate ~= true then AC.humanoid.AutoRotate = true end
       if AC.currentAttackTrack ~= 0 then AC.currentAttackTrack = 0 end
       sethiddenproperty(Player, "SimulationRadius", math.huge)
-    end)task.spawn(AttackHit)
-  end
+    end)
 end
 
 local time = tick()
+local function AutoAttack()
+  while getgenv().FastAttack do
+    task.wait()
+    pcall(FastAttack)
+    pcall(PlayerClick)
+    task.spawn(AttackHit)
+  end
+end
 local function PlayerClick()
   local plrPP = Player.Character and Player.Character.PrimaryPart
   if plrPP and TeleportPos and (plrPP.Position - TeleportPos).Magnitude > 25 then return end
   if getgenv().AutoClick and (tick() - time) >= (getgenv().AutoClickDelay or 0.18) then
     task.spawn(function()
       VirtualUser:CaptureController()
-      VirtualUser:Button1Down(Vector2.new(math.huge, math.huge))
+      VirtualUser:Button1Down(Vector2.new(0, 0))
     end)
     time = tick()
   end
@@ -5967,7 +5973,7 @@ end})
 
 Misc:AddToggle("Toggle", {Title = "Fast Attack", Default = true, Callback = function(Value)
   getgenv().FastAttack = Value
-  task.spawn(FastAttack)
+  task.spawn(AutoAttack)
 end})
 
 Misc:AddToggle("Toggle", {Title = "Increase Attack Distance", Default = true, Callback = function(Value)
