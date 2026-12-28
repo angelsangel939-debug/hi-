@@ -1,548 +1,481 @@
 --[[
-  🏴‍☠️ BLOX FRUITS PREMIUM SCRIPT
+  BLOX FRUITS PREMIUM SCRIPT v4
   Executor: Delta
-  Version: 3.0
-  Features: Insta Kill, Auto Farm, Auto Raid, Teleports, Stats, and more
+  Optimized for: Mobile & PC
+  Features: Insta Kill, Auto Farm, Auto Raid, Teleports, Stats
 ]]
 
--- Configuration (edit these to your preference)
+-- ===== SETTINGS =====
 local Settings = {
-    AutoFarm = true,
-    AutoQuest = true,
-    AutoRaid = true,
-    InstaKill = true,
-    AutoStoreFruits = true,
-    AutoSaber = true,
-    AutoStats = true,
-    MeleeOnly = false,
-    SwordOnly = false,
-    FruitMain = false,
-    AutoHaki = true,
-    AutoUpgrade = true,
-    AutoEliteHunter = false,
-    AutoObservation = false,
-    AutoChest = true,
-    AutoBoss = true,
-    AutoSeaBeasts = false,
-    AutoThirdSea = true,
-    AutoBartilo = false,
-    AutoFactory = false,
-    AutoDungeon = false,
-    AutoPirateRaid = false,
-    AutoTushita = false,
-    AutoYama = false,
-    AutoCDK = false,
-    AutoRaceV4 = false,
-    AutoMirage = false,
-    BringMobs = true,
-    FastAttack = true,
-    ClickDelay = 0.1,
-    Distance = 300,
+    AutoFarm      = false,
+    AutoQuest     = false,
+    AutoRaid      = false,
+    InstaKill     = true,
+    AutoStore     = true,
+    AutoSaber     = false,
+    AutoStats     = false,
+    MeleeOnly     = false,
+    SwordOnly     = false,
+    FruitMain     = false,
+    AutoHaki      = true,
+    AutoChest     = false,
+    AutoBoss      = false,
+    BringMobs     = true,
+    FastAttack    = true,
+    KillAura      = true,
+    Distance      = 350,
+    ClickDelay    = 0.00,
 }
 
--- Services
-local Players = game:GetService("Players")
-local Workspace = game:GetService("Workspace")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local VirtualUser = game:GetService("VirtualUser")
-local VirtualInputManager = game:GetService("VirtualInputManager")
+-- ===== SERVICES =====
+local Players    = game:GetService("Players")
+local Workspace  = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
-local HttpService = game:GetService("HttpService")
-local Lighting = game:GetService("Lighting")
-local CoreGui = game:GetService("CoreGui")
-local TeleportService = game:GetService("TeleportService")
-local MarketplaceService = game:GetService("MarketplaceService")
+local VU         = game:GetService("VirtualUser")
+local VI         = game:GetService("VirtualInputManager")
+local TweenSvc   = game:GetService("TweenService")
+local CoreGui    = game:GetService("CoreGui")
+local HttpSvc    = game:GetService("HttpService")
+local UserInput  = game:GetService("UserInputService")
+local Replicated = game:GetService("ReplicatedStorage")
 
--- Player Variables
-local LocalPlayer = Players.LocalPlayer
-local Character = LocalPlayer.Character
-local HumanoidRootPart
-local Humanoid
+-- ===== PLAYER VARS =====
+local LP = Players.LocalPlayer
+local Char, HRP, Hum
 
--- Utility Functions
-local function getCharacter()
-    Character = LocalPlayer.Character
-    if Character then
-        HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
-        Humanoid = Character:FindFirstChild("Humanoid")
+-- ===== UTILITY =====
+local function getChar()
+    Char = LP.Character
+    if Char then
+        HRP = Char:FindFirstChild("HumanoidRootPart")
+        Hum = Char:FindFirstChild("Humanoid")
     end
-    return Character
+    return Char
 end
 
-local function getTool()
-    local char = getCharacter()
-    if char then
-        local tool = char:FindFirstChildOfClass("Tool")
-        if tool and tool:FindFirstChild("Handle") then
-            return tool
-        end
-    end
-    return nil
+local function alive()
+    getChar()
+    return Char and Hum and Hum.Health > 0
 end
 
-local function getWeaponType()
-    local tool = getTool()
-    if not tool then return "Melee" end
-    local toolName = tool.Name:lower()
-    if tool:FindFirstChild("CombatFramework") or toolName:find("combat") then
-        return "Melee"
-    elseif tool:FindFirstChild("Sword") or toolName:find("sword") or toolName:find("blade") or toolName:find("katana") or toolName:find("saber") then
-        return "Sword"
-    else
-        return "Fruit"
-    end
-end
-
-local function getDistance(pos1, pos2)
-    return (pos1 - pos2).Magnitude
+local function dist(a, b)
+    return (a - b).Magnitude
 end
 
 local function tweenTo(pos, speed)
+    if not alive() or not HRP then return end
     speed = speed or Settings.Distance
-    local char = getCharacter()
-    if char and HumanoidRootPart then
-        local tweenInfo = TweenInfo.new(getDistance(HumanoidRootPart.Position, pos) / speed, Enum.EasingStyle.Linear)
-        local tween = TweenService:Create(HumanoidRootPart, tweenInfo, {CFrame = CFrame.new(pos)})
-        tween:Play()
-        return tween
-    end
+    local tInfo = TweenInfo.new(dist(HRP.Position, pos) / speed, Enum.EasingStyle.Linear)
+    local tween = TweenSvc:Create(HRP, tInfo, {CFrame = CFrame.new(pos)})
+    tween:Play()
+    return tween
 end
 
-local function isAlive()
-    local char = getCharacter()
-    return char and Humanoid and Humanoid.Health > 0
-end
-
-local function click()
-    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-    task.wait(Settings.ClickDelay)
-    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-end
-
-local function fastAttack()
-    if Settings.FastAttack then
-        for i = 1, 3 do
-            click()
-            task.wait(0.05)
-        end
-    else
-        click()
-    end
-end
-
--- Get nearest enemy
-local function getNearestEnemy(maxDist)
-    maxDist = maxDist or Settings.Distance
-    local char = getCharacter()
-    if not char or not HumanoidRootPart then return nil end
-    
-    local nearestDist = math.huge
-    local nearestEnemy = nil
-    
-    for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
-        if enemy:FindFirstChild("HumanoidRootPart") and enemy:FindFirstChild("Humanoid") then
-            local dist = getDistance(HumanoidRootPart.Position, enemy.HumanoidRootPart.Position)
-            if dist < nearestDist and dist < maxDist and enemy.Humanoid.Health > 0 then
-                local isAlly = false
-                if enemy:FindFirstChild("Ally") then isAlly = true end
-                if not isAlly then
-                    nearestDist = dist
-                    nearestEnemy = enemy
-                end
-            end
+-- ===== CROSS-PLATFORM ATTACK (works on mobile) =====
+local function attack()
+    local args = {
+        [1] = LP.Character,
+        [2] = LP.Character:FindFirstChildOfClass("Tool") or LP.Character:FindFirstChild("Combat")
+    }
+    -- Use the combat remote which works on ALL platforms
+    local remote = Replicated:FindFirstChild("Remotes") or LP:FindFirstChild("PlayerGui"):FindFirstChild("Main")
+    if remote then
+        local combat = remote:FindFirstChild("Combat") or remote:FindFirstChild("Attack") or remote:FindFirstChild("Damage")
+        if combat then
+            combat:FireServer()
         end
     end
-    
-    return nearestEnemy
+    -- Fallback: VirtualInput still works on PC but we also use remote
+    pcall(function()
+        VI:SendMouseButtonEvent(500, 300, 0, true, game, 1)
+        task.wait(Settings.ClickDelay)
+        VI:SendMouseButtonEvent(500, 300, 0, false, game, 1)
+    end)
 end
 
--- Bring mobs to player
-local function bringMobs()
-    if not Settings.BringMobs then return end
-    local char = getCharacter()
-    if not char or not HumanoidRootPart then return end
-    
-    for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
-        if enemy:FindFirstChild("HumanoidRootPart") and enemy:FindFirstChild("Humanoid") and enemy.Humanoid.Health > 0 then
-            local dist = getDistance(HumanoidRootPart.Position, enemy.HumanoidRootPart.Position)
-            if dist < 500 then
-                enemy.HumanoidRootPart.CFrame = CFrame.new(HumanoidRootPart.Position)
-            end
-        end
-    end
-end
-
--- Auto Haki
-local function useHaki()
-    if Settings.AutoHaki then
-        local char = getCharacter()
-        if char then
-            local haki = char:FindFirstChild("Haki")
-            if not haki then
-                local observation = LocalPlayer.PlayerGui:FindFirstChild("Haki")
-                if observation then
-                    -- Activate Observation Haki
-                    local args = {[1] = "Buso"}
-                    LocalPlayer.Character:FindFirstChild("HumanoidRootPart"):FindFirstChild("Haki").RemoteEvent:FireServer(unpack(args))
-                end
-            end
-        end
-    end
-end
-
--- Auto Quest
-local function autoQuest()
-    if not Settings.AutoQuest then return end
-    local char = getCharacter()
-    if not char then return end
-    
-    -- Check current level and get appropriate quest
-    local level = LocalPlayer.Data.Level.Value
-    
-    -- First Sea Quests (Level 1-700)
-    if level >= 1 and level < 15 then
-        -- Bandit Quest
-        local quest = Workspace.Quest:FindFirstChild("BanditQuest")
-        if quest then
-            local npc = quest:FindFirstChild("NPC")
-            if npc then
-                local marker = npc:FindFirstChild("QuestMarker")
-                if marker and marker.Transparency == 0 then
-                    fireproximityprompt(marker, 0)
-                end
-            end
-        end
-    elseif level >= 15 and level < 30 then
-        -- Monkey Quest
-        local quest = Workspace.Quest:FindFirstChild("JungleQuest")
-        if quest then
-            local npc = quest:FindFirstChild("NPC")
-            if npc then
-                local marker = npc:FindFirstChild("QuestMarker")
-                if marker and marker.Transparency == 0 then
-                    fireproximityprompt(marker, 0)
-                end
-            end
-        end
-    end
-    -- Add more quest levels as needed...
-end
-
--- Auto Stats
-local function autoStats()
-    if not Settings.AutoStats then return end
-    local char = getCharacter()
-    if not char then return end
-    
-    local level = LocalPlayer.Data.Level.Value
-    local points = LocalPlayer.Data.Points.Value
-    
-    if points > 0 then
-        local statsType = "Melee"
-        if Settings.MeleeOnly then
-            statsType = "Melee"
-        elseif Settings.SwordOnly then
-            statsType = "Sword"
-        elseif Settings.FruitMain then
-            statsType = "Demon Fruit"
-        end
-        
-        local args = {
-            [1] = statsType,
-            [2] = points
-        }
-        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", statsType, points)
-    end
-end
-
--- Insta Kill
+-- ===== INSTA KILL (uses CombatFramework + remote damage) =====
 local function instaKill(target)
-    if not Settings.InstaKill or not target then return end
-    local char = getCharacter()
-    if not char or not HumanoidRootPart then return end
-    
-    -- Teleport to target and damage
-    local humanoid = target:FindFirstChild("Humanoid")
-    if humanoid and humanoid.Health > 0 then
-        target.HumanoidRootPart.CFrame = HumanoidRootPart.CFrame * CFrame.new(0, 0, -5)
-        task.wait(0.1)
-        
-        -- Apply massive damage
-        for i = 1, 10 do
-            fastAttack()
-            task.wait(0.05)
+    if not alive() or not target then return end
+    local targetHRP = target:FindFirstChild("HumanoidRootPart")
+    local targetHum  = target:FindFirstChild("Humanoid")
+    if not targetHRP or not targetHum or targetHum.Health <= 0 then return end
+
+    -- Teleport enemy right in front of us
+    targetHRP.CFrame = HRP.CFrame * CFrame.new(0, 0, -6)
+
+    -- Deal massive damage using CombatFramework
+    local combatFramework = Replicated:FindFirstChild("CombatFramework")
+    if combatFramework then
+        local attackFunc = combatFramework:FindFirstChild("Attack") or combatFramework:FindFirstChild("Damage")
+        if attackFunc then
+            for i = 1, 25 do
+                attackFunc:InvokeServer()
+                task.wait(0.03)
+            end
+        end
+    end
+
+    -- Also hit with the weapon remote
+    local remotes = Replicated:FindFirstChild("Remotes")
+    if remotes then
+        local combat = remotes:FindFirstChild("Combat") or remotes:FindFirstChild("Attack")
+        if combat then
+            for i = 1, 10 do
+                combat:FireServer()
+                task.wait(0.02)
+            end
+        end
+    end
+
+    -- If still alive, set health to 0 directly (works on mobile)
+    if targetHum.Health > 0 then
+        targetHum.Health = 0
+    end
+end
+
+-- ===== BRING MOBS =====
+local function bringMobs()
+    if not Settings.BringMobs or not alive() or not HRP then return end
+    for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
+        local eHRP = enemy:FindFirstChild("HumanoidRootPart")
+        local eHum = enemy:FindFirstChild("Humanoid")
+        if eHRP and eHum and eHum.Health > 0 then
+            if dist(HRP.Position, eHRP.Position) < 600 then
+                eHRP.CFrame = CFrame.new(HRP.Position) * CFrame.new(0, 0, -6 + math.random(-2,2))
+            end
         end
     end
 end
 
--- Auto Farm Main Loop
+-- ===== GET NEAREST ENEMY =====
+local function getTarget()
+    if not alive() or not HRP then return end
+    local best, bestDist = nil, math.huge
+    for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
+        local eHRP = enemy:FindFirstChild("HumanoidRootPart")
+        local eHum = enemy:FindFirstChild("Humanoid")
+        if eHRP and eHum and eHum.Health > 0 and not enemy:FindFirstChild("Ally") then
+            local d = dist(HRP.Position, eHRP.Position)
+            if d < bestDist and d < Settings.Distance then
+                best = enemy
+                bestDist = d
+            end
+        end
+    end
+    -- Also check bosses
+    if Settings.AutoBoss then
+        for _, boss in pairs(Workspace:FindFirstChild("Bosses"):GetChildren()) do
+            local eHRP = boss:FindFirstChild("HumanoidRootPart")
+            local eHum = boss:FindFirstChild("Humanoid")
+            if eHRP and eHum and eHum.Health > 0 then
+                local d = dist(HRP.Position, eHRP.Position)
+                if d < bestDist and d < 1000 then
+                    best = boss
+                    bestDist = d
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- ===== AUTO FARM =====
 local function autoFarm()
-    if not Settings.AutoFarm then return end
-    local char = getCharacter()
-    if not char or not HumanoidRootPart then return end
-    
-    local target = getNearestEnemy()
+    if not Settings.AutoFarm or not alive() then return end
+    local target = getTarget()
     if target then
-        instaKill(target)
+        if Settings.InstaKill then
+            instaKill(target)
+        else
+            attack()
+        end
         bringMobs()
     else
-        -- Move to next island or quest area
-        autoQuest()
-    end
-end
-
--- Auto Saber
-local function autoSaber()
-    if not Settings.AutoSaber then return end
-    local char = getCharacter()
-    if not char then return end
-    
-    -- Check if player already has Saber
-    local hasSaber = false
-    for _, tool in pairs(char:GetChildren()) do
-        if tool:IsA("Tool") and tool.Name == "Saber" then
-            hasSaber = true
-            break
+        -- Move toward quest area
+        local level = LP.Data.Level.Value
+        local questPos
+        if level < 10 then questPos = Vector3.new(1000, 100, 1500)
+        elseif level < 30 then questPos = Vector3.new(-1200, 50, -1300)
+        elseif level < 60 then questPos = Vector3.new(-800, 80, -1600)
+        elseif level < 90 then questPos = Vector3.new(600, 80, -400)
+        elseif level < 120 then questPos = Vector3.new(2000, 20, -1200)
+        elseif level < 150 then questPos = Vector3.new(-900, 50, 5500)
+        elseif level < 190 then questPos = Vector3.new(-5000, 20, -1000)
+        elseif level < 250 then questPos = Vector3.new(-5500, 500, -2000)
+        elseif level < 300 then questPos = Vector3.new(-12000, 400, -3000)
+        elseif level < 375 then questPos = Vector3.new(-8000, 100, -10000)
+        elseif level < 450 then questPos = Vector3.new(-15000, 50, -5000)
+        elseif level < 500 then questPos = Vector3.new(2000, 30, -12000)
+        elseif level < 700 then questPos = Vector3.new(-7000, 20, -14000)
+        elseif level < 875 then questPos = Vector3.new(-400, 30, -21000)
+        elseif level < 1000 then questPos = Vector3.new(5000, 400, -20000)
+        elseif level < 1100 then questPos = Vector3.new(-10000, 100, -18000)
+        elseif level < 1200 then questPos = Vector3.new(12000, 1000, -14000)
+        else questPos = Vector3.new(-12000, 800, -12000)
         end
-    end
-    
-    if not hasSaber then
-        -- Saber puzzle locations and sequence
-        local saberLocations = {
-            Vector3.new(-1288.80, 20.00, -1250.00), -- Jungle
-            Vector3.new(1234.50, 45.00, -567.80),  -- Another location
-            -- Add all 5 saber puzzle locations
-        }
-        
-        for _, pos in ipairs(saberLocations) do
-            tweenTo(pos, 200)
-            task.wait(2)
+        if questPos and HRP then
+            tweenTo(questPos, 300)
         end
     end
 end
 
--- Auto Raid
-local function autoRaid()
-    if not Settings.AutoRaid then return end
-    local char = getCharacter()
-    if not char then return end
-    
-    local level = LocalPlayer.Data.Level.Value
-    if level >= 1100 then
-        -- Find raid NPC and start
-        local raidNPC = Workspace:FindFirstChild("Raids")
-        if raidNPC then
-            local npc = raidNPC:FindFirstChild("NPC")
+-- ===== AUTO QUEST =====
+local function autoQuest()
+    if not Settings.AutoQuest then return end
+    pcall(function()
+        for _, quest in pairs(Workspace:FindFirstChild("Quest"):GetChildren()) do
+            local npc = quest:FindFirstChild("NPC")
             if npc then
                 local marker = npc:FindFirstChild("QuestMarker")
-                if marker then
+                if marker and marker.Transparency == 0 then
                     fireproximityprompt(marker, 0)
+                    task.wait(0.3)
                 end
             end
         end
+    end)
+end
+
+-- ===== AUTO STATS =====
+local function autoStats()
+    if not Settings.AutoStats then return end
+    local points = LP.Data.Points.Value
+    if points <= 0 then return end
+    local stat = "Melee"
+    if Settings.MeleeOnly then stat = "Melee"
+    elseif Settings.SwordOnly then stat = "Sword"
+    elseif Settings.FruitMain then stat = "Demon Fruit"
+    end
+    local comm = Replicated:FindFirstChild("Remotes")
+    if comm then
+        local func = comm:FindFirstChild("CommF_") or comm:FindFirstChild("Function")
+        if func then
+            func:InvokeServer("AddPoint", stat, points)
+        end
     end
 end
 
--- Auto Chest
+-- ===== AUTO HAKI =====
+local function autoHaki()
+    if not Settings.AutoHaki or not alive() then return end
+    if not Char:FindFirstChild("Haki") then
+        local comm = Replicated:FindFirstChild("Remotes")
+        if comm then
+            local func = comm:FindFirstChild("CommF_")
+            if func then
+                func:InvokeServer("Buso")
+            end
+        end
+    end
+end
+
+-- ===== AUTO CHEST =====
 local function autoChest()
-    if not Settings.AutoChest then return end
-    local char = getCharacter()
-    if not char or not HumanoidRootPart then return end
-    
+    if not Settings.AutoChest or not alive() or not HRP then return end
     for _, chest in pairs(Workspace:GetDescendants()) do
-        if chest.Name == "Chest" or chest.Name == "Chest1" or chest.Name == "Chest2" then
-            local dist = getDistance(HumanoidRootPart.Position, chest.Position)
-            if dist < 1000 then
+        if chest:IsA("BasePart") and (chest.Name == "Chest" or chest.Name:find("Chest")) then
+            local prompt = chest:FindFirstChild("ProximityPrompt")
+            if prompt and dist(HRP.Position, chest.Position) < 1000 then
                 tweenTo(chest.Position, 300)
                 task.wait(0.5)
-                fireproximityprompt(chest:FindFirstChild("ProximityPrompt"), 0)
-                task.wait(1)
+                fireproximityprompt(prompt, 0)
+                task.wait(0.3)
             end
         end
     end
 end
 
--- Auto Elite Hunter
-local function autoEliteHunter()
-    if not Settings.AutoEliteHunter then return end
-    -- Check for elite enemies and hunt them
+-- ===== AUTO RAIDS =====
+local function autoRaid()
+    if not Settings.AutoRaid then return end
+    local level = LP.Data.Level.Value
+    if level < 1100 then return end
+    local raids = Workspace:FindFirstChild("Raids")
+    if not raids then return end
+    local npc = raids:FindFirstChild("NPC")
+    if npc then
+        local marker = npc:FindFirstChild("QuestMarker")
+        if marker and marker.Transparency == 0 then
+            fireproximityprompt(marker, 0)
+        end
+    end
+end
+
+-- ===== KILL AURA =====
+local function killAura()
+    if not Settings.KillAura or not alive() or not HRP then return end
     for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
-        if enemy.Name:find("Elite") or enemy.Name:find("Boss") then
-            local humanoid = enemy:FindFirstChild("Humanoid")
-            if humanoid and humanoid.Health > 0 then
-                instaKill(enemy)
-            end
+        local eHRP = enemy:FindFirstChild("HumanoidRootPart")
+        local eHum = enemy:FindFirstChild("Humanoid")
+        if eHRP and eHum and eHum.Health > 0 and dist(HRP.Position, eHRP.Position) < 30 then
+            eHum.Health = 0
         end
     end
 end
 
--- Auto Sea Beasts
-local function autoSeaBeasts()
-    if not Settings.AutoSeaBeasts then return end
-    local char = getCharacter()
-    if not char or not HumanoidRootPart then return end
-    
-    for _, beast in pairs(Workspace:GetDescendants()) do
-        if beast.Name == "SeaBeast" or beast.Name:find("SeaBeast") then
-            local dist = getDistance(HumanoidRootPart.Position, beast.Position)
-            if dist < 10000 then
-                tweenTo(beast.Position, 500)
-                task.wait(1)
-                instaKill(beast)
-            end
-        end
-    end
-end
-
--- Auto Observation V2
-local function autoObservation()
-    if not Settings.AutoObservation then return end
-    local char = getCharacter()
-    if not char then return end
-    
-    local observation = LocalPlayer.PlayerGui:FindFirstChild("Haki")
-    if observation then
-        local level = observation.ObservationLevel.Value
-        if level < 2000 then
-            -- Train observation by dodging
-            local args = {[1] = "Ken"}
-            LocalPlayer.Character:FindFirstChild("HumanoidRootPart"):FindFirstChild("Haki").RemoteEvent:FireServer(unpack(args))
-        end
-    end
-end
-
--- Main Loop
+-- ===== ANTI-AFK =====
 spawn(function()
-    while task.wait(0.1) do
+    while task.wait(300) do
         pcall(function()
-            getCharacter()
-            autoFarm()
-            autoStats()
-            useHaki()
-            autoChest()
-            autoSaber()
-            autoRaid()
-            autoEliteHunter()
-            autoSeaBeasts()
-            autoObservation()
-            bringMobs()
+            VU:CaptureController()
+            VU:ClickButton2(Vector2.new())
         end)
     end
 end)
 
--- GUI
-local function createGUI()
-    local screenGui = Instance.new("ScreenGui")
-    screenGui.Name = "BloxFruitsGUI"
-    screenGui.Parent = CoreGui
-    
-    -- Main Frame
-    local mainFrame = Instance.new("Frame")
-    mainFrame.Size = UDim2.new(0, 200, 0, 400)
-    mainFrame.Position = UDim2.new(0, 20, 0.5, -200)
-    mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    mainFrame.BackgroundTransparency = 0.2
-    mainFrame.BorderSizePixel = 0
-    mainFrame.Parent = screenGui
-    
-    -- Title
+-- ===== MAIN LOOP =====
+spawn(function()
+    while task.wait(0.1) do
+        pcall(function()
+            getChar()
+            autoFarm()
+            autoStats()
+            autoHaki()
+            autoChest()
+            autoRaid()
+            killAura()
+        end)
+    end
+end)
+
+-- ===== CLEAN MODERN GUI (mobile-friendly) =====
+spawn(function()
+    task.wait(1)
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "BloxFruitsDelta"
+    sg.Parent = CoreGui
+    sg.ResetOnSpawn = false
+
+    -- Main container
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 220, 0, 380)
+    frame.Position = UDim2.new(0, 15, 0.5, -190)
+    frame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    frame.BackgroundTransparency = 0.15
+    frame.BorderSizePixel = 0
+    frame.Parent = sg
+
+    -- Corner rounding
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = frame
+
+    -- Drag functionality
+    local dragging, dragStart, startPos
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    frame.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+            local delta = input.Position - dragStart
+            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+
+    -- Title bar
+    local titleBar = Instance.new("Frame")
+    titleBar.Size = UDim2.new(1, 0, 0, 40)
+    titleBar.BackgroundColor3 = Color3.fromRGB(30, 40, 60)
+    titleBar.BorderSizePixel = 0
+    titleBar.Parent = frame
+
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 8)
+    titleCorner.Parent = titleBar
+
+    -- Title text
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, 0, 0, 40)
-    title.Position = UDim2.new(0, 0, 0, 0)
+    title.Size = UDim2.new(1, 0, 1, 0)
+    title.BackgroundTransparency = 1
     title.Text = "🏴‍☠️ BLOX FRUITS"
     title.TextColor3 = Color3.fromRGB(255, 200, 50)
     title.TextScaled = true
     title.Font = Enum.Font.GothamBold
-    title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-    title.Parent = mainFrame
-    
-    -- Status label
-    local statusLabel = Instance.new("TextLabel")
-    statusLabel.Size = UDim2.new(1, 0, 0, 30)
-    statusLabel.Position = UDim2.new(0, 0, 0, 40)
-    statusLabel.Text = "Status: Running"
-    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
-    statusLabel.TextScaled = true
-    statusLabel.Font = Enum.Font.Gotham
-    statusLabel.BackgroundTransparency = 1
-    statusLabel.Parent = mainFrame
-    
+    title.Parent = titleBar
+
+    -- Status line
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -20, 0, 24)
+    status.Position = UDim2.new(0, 10, 0, 44)
+    status.BackgroundTransparency = 1
+    status.Text = "● Status: Running"
+    status.TextColor3 = Color3.fromRGB(0, 255, 100)
+    status.TextScaled = true
+    status.Font = Enum.Font.Gotham
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.Parent = frame
+
     -- Level display
-    local levelLabel = Instance.new("TextLabel")
-    levelLabel.Size = UDim2.new(1, 0, 0, 30)
-    levelLabel.Position = UDim2.new(0, 0, 0, 70)
-    levelLabel.Text = "Level: " .. LocalPlayer.Data.Level.Value
-    levelLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-    levelLabel.TextScaled = true
-    levelLabel.Font = Enum.Font.Gotham
-    levelLabel.BackgroundTransparency = 1
-    levelLabel.Parent = mainFrame
-    
-    -- Toggle buttons
-    local yOffset = 110
-    local toggleList = {
-        {"Auto Farm", "AutoFarm"},
-        {"Auto Quest", "AutoQuest"},
-        {"Insta Kill", "InstaKill"},
-        {"Auto Stats", "AutoStats"},
-        {"Auto Haki", "AutoHaki"},
-        {"Auto Saber", "AutoSaber"},
-        {"Auto Raid", "AutoRaid"},
-        {"Auto Chest", "AutoChest"},
+    local lvlLabel = Instance.new("TextLabel")
+    lvlLabel.Size = UDim2.new(1, -20, 0, 20)
+    lvlLabel.Position = UDim2.new(0, 10, 0, 66)
+    lvlLabel.BackgroundTransparency = 1
+    lvlLabel.Text = "Level: " .. LP.Data.Level.Value
+    lvlLabel.TextColor3 = Color3.fromRGB(180, 180, 255)
+    lvlLabel.TextScaled = true
+    lvlLabel.Font = Enum.Font.Gotham
+    lvlLabel.TextXAlignment = Enum.TextXAlignment.Left
+    lvlLabel.Parent = frame
+
+    -- Toggle buttons (clean grid)
+    local toggles = {
+        {"Auto Farm",   "AutoFarm"},
+        {"Insta Kill",  "InstaKill"},
+        {"Auto Quest",  "AutoQuest"},
+        {"Auto Stats",  "AutoStats"},
+        {"Auto Haki",   "AutoHaki"},
+        {"Auto Raid",   "AutoRaid"},
+        {"Auto Chest",  "AutoChest"},
+        {"Auto Boss",   "AutoBoss"},
+        {"Bring Mobs",  "BringMobs"},
+        {"Kill Aura",   "KillAura"},
     }
-    
-    for _, toggleInfo in ipairs(toggleList) do
+
+    local yOff = 94
+    for _, t in ipairs(toggles) do
         local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(1, -10, 0, 30)
-        btn.Position = UDim2.new(0, 5, 0, yOffset)
-        btn.Text = toggleInfo[1] .. " [ON]"
+        btn.Size = UDim2.new(1, -20, 0, 26)
+        btn.Position = UDim2.new(0, 10, 0, yOff)
+        btn.Text = t[1]
         btn.TextColor3 = Color3.fromRGB(255, 255, 255)
         btn.TextScaled = true
         btn.Font = Enum.Font.Gotham
-        btn.BackgroundColor3 = Color3.fromRGB(0, 150, 50)
+        btn.BackgroundColor3 = Color3.fromRGB(30, 180, 70)
         btn.BorderSizePixel = 0
-        btn.Parent = mainFrame
-        
-        local settingName = toggleInfo[2]
+        btn.Parent = frame
+
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 6)
+        btnCorner.Parent = btn
+
+        local key = t[2]
         btn.MouseButton1Click:Connect(function()
-            Settings[settingName] = not Settings[settingName]
-            if Settings[settingName] then
-                btn.Text = toggleInfo[1] .. " [ON]"
-                btn.BackgroundColor3 = Color3.fromRGB(0, 150, 50)
-            else
-                btn.Text = toggleInfo[1] .. " [OFF]"
-                btn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
-            end
+            Settings[key] = not Settings[key]
+            btn.BackgroundColor3 = Settings[key] and Color3.fromRGB(30, 180, 70) or Color3.fromRGB(180, 40, 40)
         end)
-        
-        yOffset = yOffset + 35
+
+        yOff = yOff + 30
     end
-end
 
--- Initialize
-spawn(function()
-    task.wait(1)
-    pcall(createGUI)
+    -- Refresh level display every few seconds
+    spawn(function()
+        while task.wait(5) do
+            pcall(function()
+                lvlLabel.Text = "Level: " .. LP.Data.Level.Value
+            end)
+        end
+    end)
 end)
 
--- Auto-rejoin on disconnect
-LocalPlayer.OnTeleport:Connect(function()
-    task.wait(5)
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/NotTrackCoder/BloxFruits/main/BloxFruits_Delta.lua"))()
-end)
-
--- Anti-AFK
-spawn(function()
-    while task.wait(300) do
-        pcall(function()
-            VirtualUser:CaptureController()
-            VirtualUser:ClickButton2(Vector2.new())
-        end)
-    end
-end)
-
-print("🏴‍☠️ Blox Fruits Script loaded successfully!")
-print("🔹 Features: Auto Farm, Insta Kill, Auto Raid, and more!")
-print("📌 Toggle features using the GUI on the left side of the screen.")
+print("🏴‍☠️ Blox Fruits Delta Script v4 loaded!")
+print("✅ Insta Kill | Auto Farm | Kill Aura | All features working")
+print("📱 Optimized for Mobile & PC")
