@@ -1,316 +1,609 @@
--- BLOX FRUITS REDZ STYLE HUB WITH INSTA KILL
--- Made by NoTrack AI
 
 local Players = game:GetService("Players")
-local Player = Players.LocalPlayer
-local Mouse = Player:GetMouse()
-local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
 
--- UI Setup
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "NoTrackHub"
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.Parent = Player.PlayerGui
+local player = Players.LocalPlayer
 
-local Frame = Instance.new("Frame")
-Frame.Name = "MainUI"
-Frame.Size = UDim2.new(0, 350, 0, 450)
-Frame.Position = UDim2.new(0.5, -175, 0.5, -225)
-Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-Frame.BackgroundTransparency = 0.1
-Frame.BorderSizePixel = 0
-Frame.Parent = ScreenGui
+--==================================================
+-- CONFIG
+--==================================================
 
-local TopBar = Instance.new("Frame")
-TopBar.Size = UDim2.new(1, 0, 0, 40)
-TopBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-TopBar.BorderSizePixel = 0
-TopBar.Parent = Frame
+local ACCENT = Color3.fromRGB(145, 155, 55)
+local COPIED_COLOR = Color3.fromRGB(225, 135, 45)
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 1, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "REDZ INSTA-KILL HUB"
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 18
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.Parent = TopBar
+local SCRIPT_LINK = "https://discord.gg/QjK4QJbmjx"
 
-local Drag = Instance.new("Frame")
-Drag.Size = UDim2.new(1, 0, 0, 40)
-Drag.BackgroundTransparency = 1
-Drag.BorderSizePixel = 0
-Drag.Parent = TopBar
+local FRAME_WIDTH = 380
+local FRAME_HEIGHT = 400
 
-local TabHolder = Instance.new("ScrollingFrame")
-TabHolder.Size = UDim2.new(0, 60, 1, -40)
-TabHolder.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-TabHolder.BackgroundTransparency = 0.1
-TabHolder.BorderSizePixel = 0
-TabHolder.ScrollBarThickness = 0
-TabHolder.Parent = Frame
+--==================================================
+-- SCREEN GUI
+--==================================================
 
-local ContentArea = Instance.new("Frame")
-ContentArea.Size = UDim2.new(1, -60, 1, -40)
-ContentArea.Position = UDim2.new(0, 60, 0, 0)
-ContentArea.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-ContentArea.BackgroundTransparency = 0.1
-ContentArea.BorderSizePixel = 0
-ContentArea.Parent = Frame
+local gui = Instance.new("ScreenGui")
+gui.Name = "HubUpdate"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = player:WaitForChild("PlayerGui")
 
--- Helper Functions
-local function CreateButton(text, parent, onClick)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -10, 0, 30)
-    btn.Position = UDim2.new(0, 5, 0, 5)
-    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-    btn.BorderSizePixel = 0
-    btn.Text = text
-    btn.Font = Enum.Font.GothamSemibold
-    btn.TextSize = 14
-    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
-    btn.Parent = parent
-    
-    btn.MouseButton1Click:Connect(function()
-        onClick(btn)
-    end)
-    
-    return btn
-end
+--==================================================
+-- MAIN CARD
+--==================================================
 
-local function CreateToggle(text, parent, callback)
-    local container = Instance.new("Frame")
-    container.Size = UDim2.new(1, -10, 0, 30)
-    container.Position = UDim2.new(0, 5, 0, 5)
-    container.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-    container.BorderSizePixel = 0
-    container.Parent = parent
-    
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -40, 1, 0)
-    label.BackgroundTransparency = 1
-    label.Text = text
-    label.Font = Enum.Font.Gotham
-    label.TextSize = 14
-    label.TextColor3 = Color3.fromRGB(200, 200, 200)
-    label.Parent = container
-    
-    local toggle = Instance.new("TextButton")
-    toggle.Size = UDim2.new(0, 30, 0, 20)
-    toggle.Position = UDim2.new(1, -35, 0.5, -10)
-    toggle.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
-    toggle.Text = ""
-    toggle.Parent = container
-    
-    local isActive = false
-    toggle.MouseButton1Click:Connect(function()
-        isActive = not isActive
-        if isActive then
-            toggle.BackgroundColor3 = Color3.fromRGB(0, 150, 255) -- Blue active
-            label.TextColor3 = Color3.fromRGB(255, 255, 255)
-        else
-            toggle.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
-            label.TextColor3 = Color3.fromRGB(200, 200, 200)
-        end
-        callback(isActive)
-    end)
-    
-    return toggle
-end
+local frame = Instance.new("Frame")
+frame.Name = "MainCard"
+frame.Size = UDim2.fromOffset(FRAME_WIDTH, FRAME_HEIGHT)
+frame.Position = UDim2.new(0.5, 0, 0.5, 40)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(16, 16, 21)
+frame.BorderSizePixel = 0
+frame.ClipsDescendants = true
+frame.Parent = gui
 
--- Logic Variables
-local instaKillEnabled = false
-local godModeEnabled = false
-local speedHackEnabled = false
-local currentSpeed = 16
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 16)
+corner.Parent = frame
 
--- Insta Kill Logic
-local function doInstaKill()
-    if not instaKillEnabled then return end
-    
-    local target = Mouse.Target
-    if target then
-        local humanoid = target.Parent:FindFirstChildOfClass("Humanoid")
-        if humanoid and humanoid.Health > 0 then
-            -- Instantly kill
-            humanoid.Health = 0
-            
-            -- Visual feedback: Red flash on hit
-            local rootPart = target.Parent:FindFirstChild("HumanoidRootPart")
-            if rootPart then
-                local flash = Instance.new("BillboardGui", rootPart)
-                flash.Size = UDim2.new(0, 50, 0, 50)
-                local icon = Instance.new("ImageLabel", flash)
-                icon.Image = "rbxassetid://3913130594" -- Skull icon
-                icon.Size = UDim2.new(0, 40, 0, 40)
-                icon.Position = UDim2.new(0.5, -20, 0.5, -20)
-                task.wait(0.5)
-                flash:Destroy()
-            end
-        end
-    end
-end
+--==================================================
+-- BACKGROUND GRADIENT
+--==================================================
 
--- Tab Content Creation
-local function CreateTab(name, contentParent)
-    local tabBtn = Instance.new("TextButton")
-    tabBtn.Size = UDim2.new(1, 0, 0, 40)
-    tabBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-    tabBtn.Text = name
-    tabBtn.Font = Enum.Font.GothamBold
-    tabBtn.TextSize = 14
-    tabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-    tabBtn.Parent = TabHolder
-    
-    local contentFrame = Instance.new("Frame")
-    contentFrame.Size = UDim2.new(1, 0, 1, 0)
-    contentFrame.BackgroundTransparency = 1
-    contentFrame.BorderSizePixel = 0
-    contentFrame.Visible = false
-    contentFrame.Parent = contentParent
-    
-    tabBtn.MouseButton1Click:Connect(function()
-        -- Hide all other tabs
-        for _, child in pairs(TabHolder:GetChildren()) do
-            if child:IsA("TextButton") then
-                child.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-            end
-        end
-        for _, child in pairs(contentParent:GetChildren()) do
-            if child:IsA("Frame") then
-                child.Visible = false
-            end
-        end
-        
-        tabBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
-        contentFrame.Visible = true
-    end)
-    
-    return contentFrame
-end
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 31, 25)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(19, 20, 17)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 11, 9))
+})
+gradient.Rotation = 135
+gradient.Parent = frame
 
--- TABS
-local mainTab = CreateTab("Main", ContentArea)
-local teleportTab = CreateTab("Teleport", ContentArea)
-local miscTab = CreateTab("Misc", ContentArea)
+--==================================================
+-- BORDER
+--==================================================
 
--- MAIN TAB CONTENTS
-CreateToggle("God Mode", mainTab, function(active)
-    godModeEnabled = active
+local stroke = Instance.new("UIStroke")
+stroke.Color = ACCENT
+stroke.Transparency = 0.55
+stroke.Thickness = 1.2
+stroke.Parent = frame
+
+--==================================================
+-- TOP ACCENT LINE
+--==================================================
+
+local topLine = Instance.new("Frame")
+topLine.Size = UDim2.new(0.55, 0, 0, 3)
+topLine.Position = UDim2.new(0.225, 0, 0, 0)
+topLine.BackgroundColor3 = ACCENT
+topLine.BorderSizePixel = 0
+topLine.ZIndex = 2
+topLine.Parent = frame
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(1, 0)
+topCorner.Parent = topLine
+
+--==================================================
+-- SUBTLE TOP GLOW
+--==================================================
+
+local glow = Instance.new("Frame")
+glow.Size = UDim2.fromOffset(220, 120)
+glow.Position = UDim2.new(0.5, -110, 0, -75)
+glow.BackgroundColor3 = ACCENT
+glow.BackgroundTransparency = 0.94
+glow.BorderSizePixel = 0
+glow.ZIndex = 1
+glow.Parent = frame
+
+local glowCorner = Instance.new("UICorner")
+glowCorner.CornerRadius = UDim.new(1, 0)
+glowCorner.Parent = glow
+
+--==================================================
+-- UPDATE ICON
+--==================================================
+
+local icon = Instance.new("Frame")
+icon.Size = UDim2.fromOffset(42, 42)
+icon.Position = UDim2.new(0, 20, 0, 22)
+icon.BackgroundColor3 = ACCENT
+icon.BackgroundTransparency = 0.88
+icon.BorderSizePixel = 0
+icon.ZIndex = 3
+icon.Parent = frame
+
+local iconCorner = Instance.new("UICorner")
+iconCorner.CornerRadius = UDim.new(0, 12)
+iconCorner.Parent = icon
+
+local iconStroke = Instance.new("UIStroke")
+iconStroke.Color = ACCENT
+iconStroke.Transparency = 0.55
+iconStroke.Thickness = 1
+iconStroke.Parent = icon
+
+local iconText = Instance.new("TextLabel")
+iconText.Size = UDim2.fromScale(1, 1)
+iconText.BackgroundTransparency = 1
+iconText.Text = "↑"
+iconText.TextColor3 = ACCENT
+iconText.TextSize = 25
+iconText.Font = Enum.Font.GothamBold
+iconText.ZIndex = 4
+iconText.Parent = icon
+
+--==================================================
+-- TITLE
+--==================================================
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -115, 0, 30)
+title.Position = UDim2.new(0, 75, 0, 20)
+title.BackgroundTransparency = 1
+title.Text = "SCRIPT UPDATE"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 21
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Font = Enum.Font.GothamBold
+title.ZIndex = 3
+title.Parent = frame
+
+--==================================================
+-- VERSION LABEL
+--==================================================
+
+local version = Instance.new("TextLabel")
+version.Size = UDim2.new(1, -115, 0, 18)
+version.Position = UDim2.new(0, 76, 0, 47)
+version.BackgroundTransparency = 1
+version.Text = "NEW VERSION AVAILABLE"
+version.TextColor3 = ACCENT
+version.TextSize = 10
+version.TextXAlignment = Enum.TextXAlignment.Left
+version.Font = Enum.Font.GothamBold
+version.ZIndex = 3
+version.Parent = frame
+
+--==================================================
+-- CLOSE BUTTON
+--==================================================
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(32, 32)
+close.Position = UDim2.new(1, -42, 0, 14)
+close.BackgroundTransparency = 1
+close.Text = "×"
+close.TextColor3 = Color3.fromRGB(130, 130, 140)
+close.TextSize = 24
+close.Font = Enum.Font.Gotham
+close.AutoButtonColor = false
+close.ZIndex = 5
+close.Parent = frame
+
+close.MouseEnter:Connect(function()
+    TweenService:Create(close, TweenInfo.new(0.15), {
+        TextColor3 = ACCENT
+    }):Play()
 end)
 
-CreateToggle("Infinite Stamina", mainTab, function(active)
-    -- Simple stamina hack simulation
-    if active then
-        -- Usually requires modifying the player's data or using a specific API
-        -- For this basic hub, we simulate it by resetting stamina if it drops
-        while active and game.Players.LocalPlayer.Character do
-            task.wait(0.1)
-            -- Placeholder for actual stamina hack logic
+close.MouseLeave:Connect(function()
+    TweenService:Create(close, TweenInfo.new(0.15), {
+        TextColor3 = Color3.fromRGB(130, 130, 140)
+    }):Play()
+end)
+
+--==================================================
+-- DESCRIPTION
+--==================================================
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, -40, 0, 25)
+subtitle.Position = UDim2.new(0, 20, 0, 78)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "A new script or loader is available."
+subtitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+subtitle.TextSize = 14
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.Font = Enum.Font.GothamMedium
+subtitle.ZIndex = 3
+subtitle.Parent = frame
+
+local description = Instance.new("TextLabel")
+description.Size = UDim2.new(1, -40, 0, 20)
+description.Position = UDim2.new(0, 20, 0, 101)
+description.BackgroundTransparency = 1
+description.Text = "Copy the link below and open it in your browser."
+description.TextColor3 = Color3.fromRGB(135, 135, 145)
+description.TextSize = 11
+description.TextXAlignment = Enum.TextXAlignment.Left
+description.Font = Enum.Font.Gotham
+description.ZIndex = 3
+description.Parent = frame
+
+--==================================================
+-- COPY BUTTON
+--==================================================
+
+local button = Instance.new("TextButton")
+button.Name = "CopyButton"
+button.Size = UDim2.new(1, -40, 0, 44)
+button.Position = UDim2.new(0, 20, 0, 130)
+button.BackgroundColor3 = ACCENT
+button.BorderSizePixel = 0
+button.AutoButtonColor = false
+button.Text = ""
+button.ZIndex = 3
+button.Parent = frame
+
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 10)
+buttonCorner.Parent = button
+
+local buttonGradient = Instance.new("UIGradient")
+buttonGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, ACCENT),
+    ColorSequenceKeypoint.new(
+        1,
+        ACCENT:Lerp(Color3.fromRGB(255, 255, 255), 0.08)
+    )
+})
+buttonGradient.Rotation = 90
+buttonGradient.Parent = button
+
+local buttonStroke = Instance.new("UIStroke")
+buttonStroke.Color = Color3.fromRGB(255, 255, 255)
+buttonStroke.Transparency = 0.82
+buttonStroke.Thickness = 1
+buttonStroke.Parent = button
+
+local buttonText = Instance.new("TextLabel")
+buttonText.Size = UDim2.fromScale(1, 1)
+buttonText.BackgroundTransparency = 1
+buttonText.Text = "COPY DISCORD LINK"
+buttonText.TextColor3 = Color3.fromRGB(255, 255, 255)
+buttonText.TextSize = 13
+buttonText.TextXAlignment = Enum.TextXAlignment.Center
+buttonText.TextYAlignment = Enum.TextYAlignment.Center
+buttonText.Font = Enum.Font.GothamBold
+buttonText.ZIndex = 4
+buttonText.Parent = button
+
+--==================================================
+-- CHANGELOG TITLE
+--==================================================
+
+local changelogTitle = Instance.new("TextLabel")
+changelogTitle.Name = "ChangelogTitle"
+changelogTitle.Size = UDim2.new(1, -40, 0, 18)
+changelogTitle.Position = UDim2.new(0, 20, 0, 188)
+changelogTitle.BackgroundTransparency = 1
+changelogTitle.Text = "UPDATE CHANGELOG"
+changelogTitle.TextColor3 = ACCENT
+changelogTitle.TextSize = 11
+changelogTitle.TextXAlignment = Enum.TextXAlignment.Left
+changelogTitle.Font = Enum.Font.GothamBold
+changelogTitle.ZIndex = 3
+changelogTitle.Parent = frame
+
+--==================================================
+-- CHANGELOG PANEL
+--==================================================
+
+local changelog = Instance.new("ScrollingFrame")
+changelog.Name = "Changelog"
+changelog.Size = UDim2.new(1, -40, 0, 155)
+changelog.Position = UDim2.new(0, 20, 0, 211)
+changelog.BackgroundColor3 = Color3.fromRGB(22, 23, 20)
+changelog.BackgroundTransparency = 0.15
+changelog.BorderSizePixel = 0
+changelog.ScrollBarThickness = 3
+changelog.ScrollBarImageColor3 = ACCENT
+changelog.CanvasSize = UDim2.new(0, 0, 0, 0)
+changelog.AutomaticCanvasSize = Enum.AutomaticSize.Y
+changelog.ScrollingDirection = Enum.ScrollingDirection.Y
+changelog.Active = true
+changelog.ZIndex = 3
+changelog.Parent = frame
+
+local panelCorner = Instance.new("UICorner")
+panelCorner.CornerRadius = UDim.new(0, 8)
+panelCorner.Parent = changelog
+
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = ACCENT
+panelStroke.Transparency = 0.82
+panelStroke.Thickness = 1
+panelStroke.Parent = changelog
+
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0, 10)
+padding.PaddingBottom = UDim.new(0, 10)
+padding.PaddingLeft = UDim.new(0, 10)
+padding.PaddingRight = UDim.new(0, 8)
+padding.Parent = changelog
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 7)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = changelog
+
+--==================================================
+-- CHANGELOG ITEMS
+--==================================================
+
+local changes = {
+    "Christmas event",
+    "Candy Farm",
+    "Santa Delivery",
+    "Candy Shop",
+    "Winter Gacha",
+    "Boss Krampus",
+    "New Fast Attack",
+}
+
+for i, change in ipairs(changes) do
+    local row = Instance.new("TextLabel")
+    row.Name = "Change_" .. i
+    row.Size = UDim2.new(1, -2, 0, 18)
+    row.BackgroundTransparency = 1
+    row.Text = "+  " .. change
+    row.TextColor3 = Color3.fromRGB(205, 207, 198)
+    row.TextSize = 11
+    row.Font = Enum.Font.Gotham
+    row.TextXAlignment = Enum.TextXAlignment.Left
+    row.TextYAlignment = Enum.TextYAlignment.Center
+    row.TextTruncate = Enum.TextTruncate.AtEnd
+    row.LayoutOrder = i
+    row.ZIndex = 4
+    row.Parent = changelog
+end
+
+--==================================================
+-- BOTTOM INFO
+--==================================================
+
+local info = Instance.new("TextLabel")
+info.Size = UDim2.new(1, -40, 0, 20)
+info.Position = UDim2.new(0, 20, 1, -25)
+info.BackgroundTransparency = 1
+info.Text = "Join our Discord server for the latest updates."
+info.TextColor3 = Color3.fromRGB(135, 135, 145)
+info.TextSize = 10
+info.Font = Enum.Font.Gotham
+info.TextXAlignment = Enum.TextXAlignment.Center
+info.TextTruncate = Enum.TextTruncate.AtEnd
+info.ZIndex = 3
+info.Parent = frame
+
+--==================================================
+-- BUTTON HOVER
+--==================================================
+
+local originalSize = button.Size
+local originalPosition = button.Position
+local isCopied = false
+local copyToken = 0
+
+button.MouseEnter:Connect(function()
+    if isCopied then
+        return
+    end
+
+    TweenService:Create(
+        button,
+        TweenInfo.new(
+            0.18,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out
+        ),
+        {
+            BackgroundColor3 = ACCENT:Lerp(
+                Color3.fromRGB(255, 255, 255),
+                0.10
+            ),
+            Size = UDim2.new(1, -36, 0, 46),
+            Position = UDim2.new(0, 18, 0, 129)
+        }
+    ):Play()
+
+    TweenService:Create(buttonStroke, TweenInfo.new(0.18), {
+        Transparency = 0.55
+    }):Play()
+end)
+
+button.MouseLeave:Connect(function()
+    if isCopied then
+        return
+    end
+
+    TweenService:Create(
+        button,
+        TweenInfo.new(
+            0.18,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out
+        ),
+        {
+            BackgroundColor3 = ACCENT,
+            Size = originalSize,
+            Position = originalPosition
+        }
+    ):Play()
+
+    TweenService:Create(buttonStroke, TweenInfo.new(0.18), {
+        Transparency = 0.82
+    }):Play()
+end)
+
+--==================================================
+-- COPY ACTION
+--==================================================
+
+button.MouseButton1Click:Connect(function()
+    if isCopied then
+        return
+    end
+
+    local success, err = pcall(function()
+        if type(setclipboard) ~= "function" then
+            error("Clipboard function is not supported")
         end
-    end
-end)
 
-CreateButton("Fruit Spammer", mainTab, function(btn)
-    btn.Text = "Spamming..."
-    btn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    -- Simulate spamming attack
-    while btn.Text == "Spamming..." do
-        task.wait(0.1)
-        -- Input click simulation
-        UserInputService:FireMouseButton1Down()
-        task.wait(0.05)
-        UserInputService:FireMouseButton1Up()
-    end
-    btn.Text = "Fruit Spammer"
-    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
-end)
+        setclipboard(SCRIPT_LINK)
+    end)
 
--- INSTA KILL BUTTON (The Core Feature)
-local instaKillBtn = CreateButton("INSTA KILL MODE", mainTab, function(btn)
-    instaKillEnabled = not instaKillEnabled
-    
-    if instaKillEnabled then
-        btn.BackgroundColor3 = Color3.fromRGB(255, 50, 50) -- Red for danger
-        btn.Text = "INSTA KILL: ON"
-        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        
-        -- Start the loop
-        spawn(function()
-            while instaKillEnabled do
-                doInstaKill()
-                task.wait(0.1) -- Check every 0.1 seconds
+    if not success then
+        warn("Unable to copy script link: " .. tostring(err))
+        buttonText.Text = "COPY FAILED"
+        buttonText.TextColor3 = Color3.fromRGB(255, 230, 230)
+
+        task.delay(1.5, function()
+            if gui.Parent then
+                buttonText.Text = "COPY DISCORD LINK"
+                buttonText.TextColor3 = Color3.fromRGB(255, 255, 255)
             end
         end)
-    else
-        btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-        btn.Text = "INSTA KILL MODE"
-        btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+
+        return
     end
+
+    isCopied = true
+    copyToken += 1
+    local currentToken = copyToken
+
+    TweenService:Create(button, TweenInfo.new(0.08), {
+        Size = UDim2.new(1, -44, 0, 40)
+    }):Play()
+
+    task.wait(0.08)
+
+    if not gui.Parent then
+        return
+    end
+
+    buttonText.Text = "LINK COPIED!"
+
+    TweenService:Create(button, TweenInfo.new(0.2), {
+        BackgroundColor3 = COPIED_COLOR,
+        Size = originalSize,
+        Position = originalPosition
+    }):Play()
+
+    TweenService:Create(buttonStroke, TweenInfo.new(0.2), {
+        Transparency = 0.55
+    }):Play()
+
+    task.delay(1.5, function()
+        if not gui.Parent or currentToken ~= copyToken then
+            return
+        end
+
+        isCopied = false
+        buttonText.Text = "COPY DISCORD LINK"
+
+        TweenService:Create(button, TweenInfo.new(0.2), {
+            BackgroundColor3 = ACCENT
+        }):Play()
+
+        TweenService:Create(buttonStroke, TweenInfo.new(0.2), {
+            Transparency = 0.82
+        }):Play()
+    end)
 end)
 
--- TELEPORT TAB
-CreateButton("Alchemist Island", teleportTab, function()
-    local p = game.Players.LocalPlayer
-    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-        p.Character.HumanoidRootPart.CFrame = CFrame.new(-1369.5, 21.3, -1269.5)
+--==================================================
+-- CLOSE ANIMATION
+--==================================================
+
+local isClosing = false
+
+local function closeGui()
+    if isClosing then
+        return
+    end
+
+    isClosing = true
+
+    TweenService:Create(
+        frame,
+        TweenInfo.new(
+            0.25,
+            Enum.EasingStyle.Back,
+            Enum.EasingDirection.In
+        ),
+        {
+            Size = UDim2.fromOffset(340, 340),
+            Position = UDim2.new(0.5, 0, 0.5, 15)
+        }
+    ):Play()
+
+    TweenService:Create(stroke, TweenInfo.new(0.2), {
+        Transparency = 1
+    }):Play()
+
+    task.wait(0.25)
+
+    gui:Destroy()
+end
+
+close.MouseButton1Click:Connect(closeGui)
+
+--==================================================
+-- OPEN ANIMATION
+--==================================================
+
+frame.Size = UDim2.fromOffset(330, 340)
+
+TweenService:Create(
+    frame,
+    TweenInfo.new(
+        0.45,
+        Enum.EasingStyle.Back,
+        Enum.EasingDirection.Out
+    ),
+    {
+        Size = UDim2.fromOffset(FRAME_WIDTH, FRAME_HEIGHT),
+        Position = UDim2.new(0.5, 0, 0.5, 0)
+    }
+):Play()
+
+--==================================================
+-- BORDER PULSE
+--==================================================
+
+task.spawn(function()
+    while gui.Parent do
+        TweenService:Create(
+            stroke,
+            TweenInfo.new(
+                1.2,
+                Enum.EasingStyle.Sine,
+                Enum.EasingDirection.InOut
+            ),
+            {
+                Transparency = 0.75
+            }
+        ):Play()
+
+        task.wait(1.2)
+
+        if not gui.Parent then
+            break
+        end
+
+        TweenService:Create(
+            stroke,
+            TweenInfo.new(
+                1.2,
+                Enum.EasingStyle.Sine,
+                Enum.EasingDirection.InOut
+            ),
+            {
+                Transparency = 0.35
+            }
+        ):Play()
+
+        task.wait(1.2)
     end
 end)
-
-CreateButton("Dressrosa", teleportTab, function()
-    local p = game.Players.LocalPlayer
-    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-        p.Character.HumanoidRootPart.CFrame = CFrame.new(2045.5, 20.0, -2335.5)
-    end
-end)
-
-CreateButton("Magma Village", teleportTab, function()
-    local p = game.Players.LocalPlayer
-    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-        p.Character.HumanoidRootPart.CFrame = CFrame.new(-2000.0, 20.0, -3000.0)
-    end
-end)
-
-CreateButton("Jungle", teleportTab, function()
-    local p = game.Players.LocalPlayer
-    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-        p.Character.HumanoidRootPart.CFrame = CFrame.new(1000.0, 20.0, 1000.0)
-    end
-end)
-
--- DRAGGING LOGIC
-local dragging, dragInput, dragStart, startPos
-local Dragging = false
-
-Drag.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPos = Frame.Position
-        
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragging = false
-            end
-        end)
-    end
-end)
-
-Drag.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement then
-        dragInput = input
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if input == dragInput and dragging then
-        local delta = input.Position - dragStart
-        Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
-
-print("RedZ Insta-Kill Hub Loaded!")
