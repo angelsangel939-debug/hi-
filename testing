@@ -11,7 +11,7 @@ local Enemies = workspace:WaitForChild("Enemies", 9e9)
 local Boats = workspace:WaitForChild("Boats", 9e9)
 
 local Player = Players.LocalPlayer
-local PlayerLevel = Player.Data.Level 
+local PlayerLevel = Player:WaitForChild("Data", 9e9):WaitForChild("Level", 9e9) 
 local Quest = {CFrame.new(), CFrame.new(), "", "", 1}
 local QuestTween = {}
 local Sea1, Sea2, Sea3 = game.PlaceId == 2753915549, game.PlaceId == 4442272183, game.PlaceId == 7449423635
@@ -392,6 +392,7 @@ task.spawn(function()
         TpPos = pos
       end
     end)
+    if TpPos == Vector3.new() then return position end
     return TpPos
   end
 end)
@@ -406,7 +407,7 @@ local function PlayerTP(Tween_Pos)
   local PortalPos = GetTPPos(Tween_Pos.p)
   if (plrPP.Position - Tween_Pos.p).Magnitude > (Tween_Pos.p - PortalPos).Magnitude + 250 then
     plrPP.CFrame = CFrame.new(PortalPos)
-    block.CFrame = CFrame.new(PortalPos)
+    if block then block.CFrame = CFrame.new(PortalPos) end
   elseif block then
     if Distance <= 450 then
       local tween = game:GetService("TweenService"):Create(block,
@@ -648,14 +649,18 @@ function GetBladeHit()
   local CombatFrameworkLib = debug.getupvalues(require(Player.PlayerScripts.CombatFramework))
   local CmrFwLib = CombatFrameworkLib[2]
   local p13 = CmrFwLib.activeController
-  local weapon = p13.blades[1]
-  
-  if not weapon then 
-    return weapon
+  local weapon = p13 and p13.blades and p13.blades[1]
+
+  if not weapon then
+    return nil
   end
-  while weapon.Parent ~= Player.Character do task.wait()
+  local tries = 0
+  while weapon.Parent and weapon.Parent ~= Player.Character and tries < 100 do
+    task.wait()
     weapon = weapon.Parent
+    tries = tries + 1
   end
+  if not weapon or weapon.Parent ~= Player.Character then return nil end
   return weapon
 end
 
@@ -663,9 +668,13 @@ function AttackHit()
   local CombatFrameworkLib = debug.getupvalues(require(Player.PlayerScripts.CombatFramework))
   local CmrFwLib = CombatFrameworkLib[2]
   for i = 1, 1 do
-    local bladehit = require(ReplicatedStorage.CombatFramework.RigLib).getBladeHits(Player.Character, {
-      Player.Character.HumanoidRootPart
-    }, 60)
+    if not Player.Character or not Player.Character:FindFirstChild("HumanoidRootPart") then return end
+    local ok, bladehit = pcall(function()
+      return require(ReplicatedStorage.CombatFramework.RigLib).getBladeHits(Player.Character, {
+        Player.Character.HumanoidRootPart
+      }, 60)
+    end)
+    if not ok or not bladehit then return end
     local cac = {}
     local hash = {}
     for _,v in pairs(bladehit) do
@@ -689,6 +698,7 @@ local function AttackDistance()
     pcall(function()
       local CF = debug.getupvalues(require(Player.PlayerScripts.CombatFramework))[2]
       local AC = CF.activeController
+      if not AC then return end
       if AC.hitboxMagnitude ~= 60 then AC.hitboxMagnitude = 60 end
     end)
   end
@@ -699,13 +709,14 @@ local function FastAttack()
     pcall(function()
       local CF = debug.getupvalues(require(Player.PlayerScripts.CombatFramework))[2]
       local AC = CF.activeController
+      if not AC then return end
       if AC.increment ~= 3 then AC.increment = 3 end
       if AC.timeToNextAttack ~= 0 then AC.timeToNextAttack = 0 end
       if AC.timeToNextBlock ~= 0 then AC.timeToNextBlock = 0 end
       if AC.focusStart ~= 0 then AC.focusStart = 0 end
       if AC.attacking ~= false then AC.attacking = false end
       if AC.blocking ~= false then AC.blocking = false end
-      if AC.humanoid.AutoRotate ~= true then AC.humanoid.AutoRotate = true end
+      if AC.humanoid and AC.humanoid.AutoRotate ~= true then AC.humanoid.AutoRotate = true end
       if AC.currentAttackTrack ~= 0 then AC.currentAttackTrack = 0 end
       sethiddenproperty(Player, "SimulationRadius", math.huge)
     end)task.spawn(AttackHit)
@@ -877,6 +888,7 @@ end
 
 local function EquipToolTip(tooltip)
   local backpack = Player.Backpack
+  if not backpack then return end
   for _,tool in pairs(backpack:GetChildren()) do
     if tool and tool.ToolTip == tooltip then
       EquipToolName(tool.Name)return
@@ -886,6 +898,7 @@ end
 
 local function EquipTool()
   local backpack = Player.Backpack
+  if not backpack then return end
   for _,tool in pairs(backpack:GetChildren()) do
     if tool and tool.ToolTip == getgenv().FarmTool then
       EquipToolName(tool.Name)return
@@ -974,7 +987,8 @@ local function StartQuest1(quest, number)
 end
 
 local function StartQuest(quest, number, QuestPos)
-  local plrRP = Player.Character:FindFirstChild("HumanoidRootPart")
+  if not QuestPos or not QuestPos.p then return end
+  local plrRP = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
   if plrRP and (plrRP.Position - QuestPos.p).Magnitude <= 3 then
     FireRemote("StartQuest", quest, number)
     task.wait(0.5)
@@ -1386,6 +1400,7 @@ local function VerifyQuest(EnemieName)
   if not QuestActive or not QuestActive.Visible then return false end
   local Title = QuestActive:FindFirstChild("Container") and QuestActive.Container:FindFirstChild("QuestTitle") and QuestActive.Container.QuestTitle:FindFirstChild("Title")
   if not Title then return false end
+  if EnemieName == nil or EnemieName == "" then return false end
   local Text1 = Title.Text:gsub("-", ""):lower()
   local Text2 = tostring(EnemieName):gsub("-", ""):lower()
   return Text1:find(Text2, 1, true) ~= nil
@@ -1596,6 +1611,7 @@ end
 
 local function AutoFarm_Level()
   while getgenv().AutoFarm_Level do task.wait()
+    if not Quest or not Quest[3] or Quest[3] == "" then Get_LevelQuest() task.wait() end
     if Configure("Level") then
     else
       local Enemie = GetEnemies({Quest[3]})
@@ -1604,7 +1620,7 @@ local function AutoFarm_Level()
         StartQuest(Quest[4], Quest[5], Quest[1])
       elseif Enemie and Enemie:FindFirstChild("HumanoidRootPart") then
         PlayerTP(Enemie.HumanoidRootPart.CFrame + (getgenv().FarmPos or Vector3.new(0, 20, 10)))
-        pcall(function()PlayerClick()ActiveHaki()EquipTool()BringNPC(Enemie)end)
+        pcall(PlayerClick) pcall(ActiveHaki) pcall(EquipTool) pcall(BringNPC, Enemie)
       else
         local plrPP = Player.Character and Player.Character.PrimaryPart
         if QuestTween and QuestTween[1] and plrPP and (plrPP.Position - QuestTween[1].p).Magnitude < 1200 then
@@ -2283,7 +2299,7 @@ local function AutoKenV2()
         FireRemote("CitizenQuestProgress", "Citizen")
       elseif Enemie and Enemie:FindFirstChild("HumanoidRootPart") then
         PlayerTP(Enemie.HumanoidRootPart.CFrame + (getgenv().FarmPos or Vector3.new(0, 20, 10)))
-        pcall(function()PlayerClick()ActiveHaki()EquipTool()BringNPC(Enemie)end)
+        pcall(PlayerClick) pcall(ActiveHaki) pcall(EquipTool) pcall(BringNPC, Enemie)
       end
     elseif not BossProgress then
       local CaptainElephant = GetEnemies({"Captain Elephant"})QuestVisible()
@@ -2474,7 +2490,7 @@ local function AutoCursedDualKatana()
         
         if Enemie and Enemie:FindFirstChild("HumanoidRootPart") then
           PlayerTP(Enemie.HumanoidRootPart.CFrame + (getgenv().FarmPos or Vector3.new(0, 20, 10)))
-          pcall(function()PlayerClick()ActiveHaki()EquipTool()BringNPC(Enemie)end)
+          pcall(PlayerClick) pcall(ActiveHaki) pcall(EquipTool) pcall(BringNPC, Enemie)
         end
       end
     end
@@ -3088,7 +3104,7 @@ local function AutoBartiloQuest()
           StartQuest1("BartiloQuest", 1)
           elseif Enemie and Enemie:FindFirstChild("HumanoidRootPart") then
           PlayerTP(Enemie.HumanoidRootPart.CFrame + (getgenv().FarmPos or Vector3.new(0, 20, 10)))
-          pcall(function()PlayerClick()ActiveHaki()EquipTool()BringNPC(Enemie)end)
+          pcall(PlayerClick) pcall(ActiveHaki) pcall(EquipTool) pcall(BringNPC, Enemie)
         else
           TweenNPCSpawn({CFrame.new(778, 110, 1129), CFrame.new(1018, 110, 1128), CFrame.new(1020, 110, 1366), CFrame.new(1016, 110, 1115)}, "Swan Pirate")
         end
@@ -3497,7 +3513,7 @@ local function AutoRaceV2()
           
           if Enemie and Enemie:FindFirstChild("HumanoidRootPart") then
             PlayerTP(Enemie.HumanoidRootPart.CFrame + (getgenv().FarmPos or Vector3.new(0, 20, 10)))
-            pcall(function()PlayerClick()ActiveHaki()EquipTool()BringNPC(Enemie)end)
+            pcall(PlayerClick) pcall(ActiveHaki) pcall(EquipTool) pcall(BringNPC, Enemie)
           else
             TweenNPCSpawn({CFrame.new(778, 110, 1129), CFrame.new(1018, 110, 1128), CFrame.new(1020, 110, 1366), CFrame.new(1016, 110, 1115)}, "Swan Pirate")
           end
