@@ -15,4 +15,4 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/tlredz/Scripts/refs/h
 loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/hi-/refs/heads/main/something%5D"))()
 
 
-loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/hi-/refs/heads/main/something%5D"))() 
+loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/hi-/refs/heads/main/testing"))() 
