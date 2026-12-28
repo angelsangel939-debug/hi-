@@ -3586,7 +3586,7 @@ if Sea3 then
   AutoSea:AddSection("Kitsune")
   local KILabel = AutoSea:AddParagraph({Title = "Kitsune Island : not spawn"})
   AutoSea:AddToggle("Toggle", {Title = "Auto Kitsune Island", Callback = function(Value)
-    getgenv().AutoKitsuneIsland = Value;AutoKitsuneIsland()
+    getgenv().AutoKitsuneIsland = Value; task.spawn(AutoKitsuneIsland)
   end})
   AutoSea:AddToggle("Toggle", {Title = "Auto Trade Azure Ember",Callback = function(Value)
     getgenv().TradeAzureEmber = Value
@@ -3623,7 +3623,7 @@ if Sea3 then
   end)
   AutoSea:AddSection("Sea")
   AutoSea:AddToggle("Toggle", {Title = "Auto Farm Sea",Callback = function(Value)
-    getgenv().AutoFarmSea = Value;AutoFarmSea()
+    getgenv().AutoFarmSea = Value; task.spawn(AutoFarmSea)
   end})
   AutoSea:AddButton({Title = "Buy New Boat",Callback = function()
     BuyNewBoat()
@@ -3922,7 +3922,7 @@ if PlayerLevel.Value < 2551 then
     Title = "Auto Stats",
     Callback = function(Value)
       getgenv().AutoStats = Value
-      AutoStats()
+      task.spawn(AutoStats)
     end
   })
   
@@ -3975,7 +3975,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Level",
   Callback = function(Value)
     getgenv().AutoFarm_Level = Value
-    AutoFarm_Level()
+    task.spawn(AutoFarm_Level)
   end
 })
 
@@ -3983,7 +3983,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Nearest",
   Callback = function(Value)
     getgenv().AutoFarmNearest = Value
-    AutoFarmNearest()
+    task.spawn(AutoFarmNearest)
   end
 })
 
@@ -3992,7 +3992,7 @@ if Sea3 then
     Title = "Auto Pirates Sea",
     Callback = function(Value)
       getgenv().AutoPiratesSea = Value
-      AutoPiratesSea()
+      task.spawn(AutoPiratesSea)
     end
   })
 elseif Sea2 then
@@ -4000,7 +4000,7 @@ elseif Sea2 then
     Title = "Auto Factory",
     Callback = function(Value)
       getgenv().AutoFactory = Value
-      AutoFactory()
+      task.spawn(AutoFactory)
     end
   })
 end
@@ -4118,7 +4118,7 @@ if Sea3 then
     Title = "Auto Farm Bone",
     Callback = function(Value)
       getgenv().AutoFarmBone = Value
-      AutoFarmBone()
+      task.spawn(AutoFarmBone)
     end
   })
   
@@ -4126,7 +4126,7 @@ if Sea3 then
     Title = "Auto Hallow Scythe",
     Callback = function(Value)
       getgenv().AutoSoulReaper = Value
-      AutoSoulReaper()
+      task.spawn(AutoSoulReaper)
     end
   })
   
@@ -4148,7 +4148,7 @@ elseif Sea2 then
     Title = "Auto Farm Ectoplasm",
     Callback = function(Value)
       getgenv().AutoFarmEctoplasm = Value
-      AutoFarmEctoplasm()
+      task.spawn(AutoFarmEctoplasm)
     end
   })
 end
@@ -4159,7 +4159,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Chest <Tween>",
   Callback = function(Value)
     getgenv().AutoChestTween = Value
-    AutoChestTween()
+    task.spawn(AutoChestTween)
   end
 })
 
@@ -4167,7 +4167,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Chest <Bypass>",
   Callback = function(Value)
     getgenv().AutoChestBypass = Value
-    AutoChestBypass()
+    task.spawn(AutoChestBypass)
   end
 })
 
@@ -4233,7 +4233,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Boss Selected",
   Callback = function(Value)
     getgenv().AutoFarmBossSelected = Value
-    AutoFarmBossSelected()
+    task.spawn(AutoFarmBossSelected)
   end
 })
 
@@ -4241,7 +4241,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm All Boss",
   Callback = function(Value)
     getgenv().KillAllBosses = Value
-    KillAllBosses()
+    task.spawn(KillAllBosses)
   end
 })
 
@@ -4302,7 +4302,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Material",
   Callback = function(Value)
     getgenv().AutoFarmMaterial = Value
-    AutoFarmMaterial()
+    task.spawn(AutoFarmMaterial)
   end
 })
 
@@ -4332,7 +4332,7 @@ MainFarm:AddToggle("Toggle", {
   Title = "Auto Farm Mastery",
   Callback = function(Value)
     getgenv().AutoFarmMastery = Value
-    AutoFarmMastery()
+    task.spawn(AutoFarmMastery)
   end
 })
 
@@ -4543,7 +4543,7 @@ elseif Sea2 or Sea3 then
         end
       end)
       getgenv().AutoKillAura = Value
-      AutoKillAura()
+      task.spawn(AutoKillAura)
     end
   })
   
@@ -4566,7 +4566,7 @@ if Sea1 then
     Title = "Auto Second Sea",
     Callback = function(Value)
       getgenv().AutoSecondSea = Value
-      AutoSecondSea()
+      task.spawn(AutoSecondSea)
     end
   })
   
@@ -4576,7 +4576,7 @@ if Sea1 then
     Title = "Auto Unlock Saber < Level +200 >",
     Callback = function(Value)
       getgenv().AutoUnlockSaber = Value
-      AutoUnlockSaber()
+      task.spawn(AutoUnlockSaber)
     end
   })
   
@@ -4586,7 +4586,7 @@ if Sea1 then
     Title = "Auto Pole V1",
     Callback = function(Value)
       getgenv().AutoEnelBossPole = Value
-      AutoEnelBossPole()
+      task.spawn(AutoEnelBossPole)
     end
   })
   
@@ -4596,7 +4596,7 @@ if Sea1 then
     Title = "Auto Saw Sword",
     Callback = function(Value)
       getgenv().AutoSawBoss = Value
-      AutoSawBoss()
+      task.spawn(AutoSawBoss)
     end
   })
   
@@ -4607,7 +4607,7 @@ elseif Sea2 then
     Title = "Auto Third Sea",
     Callback = function(Value)
       getgenv().AutoThirdSea = Value
-      AutoThirdSea()
+      task.spawn(AutoThirdSea)
     end
   })
   
@@ -4615,7 +4615,7 @@ elseif Sea2 then
     Title = "Auto Kill Don Swan",
     Callback = function(Value)
       getgenv().AutoKillDonSwan = Value
-      AutoKillDonSwan()
+      task.spawn(AutoKillDonSwan)
     end
   })
   
@@ -4632,7 +4632,7 @@ elseif Sea2 then
     Title = "Auto Bartilo Quest",
     Callback = function(Value)
       getgenv().AutoBartiloQuest = Value
-      AutoBartiloQuest()
+      task.spawn(AutoBartiloQuest)
     end
   })
   
@@ -4642,7 +4642,7 @@ elseif Sea2 then
     Title = "Auto Rengoku",
     Callback = function(Value)
       getgenv().AutoRengoku = Value
-      AutoRengoku()
+      task.spawn(AutoRengoku)
     end
   })
   
@@ -4688,7 +4688,7 @@ elseif Sea2 then
     Title = "Auto Evo Race V2",
     Callback = function(Value)
       getgenv().AutoRaceV2 = Value
-      AutoRaceV2()
+      task.spawn(AutoRaceV2)
     end
   })
   
@@ -4698,7 +4698,7 @@ elseif Sea2 then
     Title = "Auto Cursed Captain",
     Callback = function(Value)
       getgenv().AutoCursedCaptain = Value
-      AutoCursedCaptain()
+      task.spawn(AutoCursedCaptain)
     end
   })
   
@@ -4708,7 +4708,7 @@ elseif Sea2 then
     Title = "Auto Dark Beard",
     Callback = function(Value)
       getgenv().AutoDarkbeard = Value
-      AutoDarkbeard()
+      task.spawn(AutoDarkbeard)
     end
   })
   
@@ -4748,7 +4748,7 @@ elseif Sea2 then
     Title = "Auto Kill Law Boss",
     Callback = function(Value)
       getgenv().AutoKillLawBoss = Value
-      AutoKillLawBoss()
+      task.spawn(AutoKillLawBoss)
     end
   })
   
@@ -4780,7 +4780,7 @@ elseif Sea3 then
     Title = "Auto Elite Hunter",
     Callback = function(Value)
       getgenv().AutoEliteHunter = Value
-      AutoEliteHunter()
+      task.spawn(AutoEliteHunter)
     end
   })
   
@@ -4943,12 +4943,12 @@ elseif Sea3 then
   
   QuestsTabs:AddToggle("Toggle", {Title = "Auto Cake Prince", Callback = function(Value)
     getgenv().AutoCakePrince = Value
-    AutoCakePrince()
+    task.spawn(AutoCakePrince)
   end})
   
   QuestsTabs:AddToggle("Toggle", {Title = "Auto Dough King", Callback = function(Value)
     getgenv().AutoDoughKing = Value
-    AutoDoughKing()
+    task.spawn(AutoDoughKing)
   end})
   
   QuestsTabs:AddSection("Rip Indra")
@@ -4983,7 +4983,7 @@ elseif Sea3 then
   
   QuestsTabs:AddToggle("Toggle", {Title = "Auto Rip Indra", Callback = function(Value)
     getgenv().AutoRipIndra = Value
-    AutoRipIndra()
+    task.spawn(AutoRipIndra)
   end})
   
   --[[QuestsTabs:AddSection("Ken Haki")
@@ -4992,7 +4992,7 @@ elseif Sea3 then
     Title = "Auto Ken Haki V2",
     Callback = function(Value)
       getgenv().AutoKenV2 = Value
-      AutoKenV2()
+      task.spawn(AutoKenV2)
     end
   })]]
   
@@ -5002,7 +5002,7 @@ elseif Sea3 then
     Title = "Auto Musketeer Hat",
     Callback = function(Value)
       getgenv().AutoMusketeerHat = Value
-      AutoMusketeerHat()
+      task.spawn(AutoMusketeerHat)
     end
   })
   
@@ -5700,7 +5700,7 @@ if Sea3 then
     Title = "Auto Rainbow Haki",
     Callback = function(Value)
       getgenv().AutoRainbowHaki = Value
-      AutoRainbowHaki()
+      task.spawn(AutoRainbowHaki)
     end
   })
   
@@ -5717,7 +5717,7 @@ if Sea3 then
     Title = "Auto Soul Guitar <Soon>",
     Callback = function(Value)
       getgenv().AutoSoulGuitar = Value
-      AutoSoulGuitar()
+      task.spawn(AutoSoulGuitar)
     end
   })]]
   
@@ -5727,7 +5727,7 @@ if Sea3 then
     Title = "Auto CDK",
     Callback = function(Value)
       getgenv().AutoCursedDualKatana = Value
-      AutoCursedDualKatana()
+      task.spawn(AutoCursedDualKatana)
     end
   })]]
 end
@@ -6196,19 +6196,19 @@ end})
 Visual:AddSection("ESP")
 if Sea2 then
 Visual:AddToggle("Toggle", {Title = "ESP Flowers",Callback = function(Value)
-  getgenv().EspFlowers = Value;EspFlowers()
+  getgenv().EspFlowers = Value; task.spawn(EspFlowers)
 end})end
 Visual:AddToggle("Toggle", {Title = "ESP Players",Callback = function(Value)
-  getgenv().EspPlayer = Value;EspPlayer()
+  getgenv().EspPlayer = Value; task.spawn(EspPlayer)
 end})
 Visual:AddToggle("Toggle", {Title = "ESP Fruits",Callback = function(Value)
-  getgenv().EspFruits = Value;EspFruits()
+  getgenv().EspFruits = Value; task.spawn(EspFruits)
 end})
 Visual:AddToggle("Toggle", {Title = "ESP Chests",Callback = function(Value)
-  getgenv().EspChests = Value;EspChests()
+  getgenv().EspChests = Value; task.spawn(EspChests)
 end})
 Visual:AddToggle("Toggle", {Title = "ESP Islands",Callback = function(Value)
-  getgenv().EspIslands = Value;EspIslands()
+  getgenv().EspIslands = Value; task.spawn(EspIslands)
 end})
 
 --[[Visual:AddSection("Fake")
