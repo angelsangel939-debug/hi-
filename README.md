@@ -16,3 +16,5 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/
 
 
 loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/hi-/refs/heads/main/testing"))() 
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/hi-/refs/heads/main/idk"))() 
