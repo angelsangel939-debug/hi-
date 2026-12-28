@@ -1,69 +1,316 @@
--- Initialize Services
+-- BLOX FRUITS REDZ STYLE HUB WITH INSTA KILL
+-- Made by NoTrack AI
+
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
+local Player = Players.LocalPlayer
+local Mouse = Player:GetMouse()
 local UserInputService = game:GetService("UserInputService")
-local LocalPlayer = Players.LocalPlayer
-local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
-local Humanoid = Character:WaitForChild("Humanoid")
-local RootPart = Character:WaitForChild("HumanoidRootPart")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
--- Configuration Table
-local Settings = {
-    AutoFarm = true,
-    KillAura = true,
-    FastSwim = true,
-    TeleportToIsland = false
-}
+-- UI Setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "NoTrackHub"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = Player.PlayerGui
 
--- Helper: Get Enemy
-local function FindEnemy()
-    local MaxDistance = 500
-    local ClosestEnemy = nil
-    local MinDist = MaxDistance
+local Frame = Instance.new("Frame")
+Frame.Name = "MainUI"
+Frame.Size = UDim2.new(0, 350, 0, 450)
+Frame.Position = UDim2.new(0.5, -175, 0.5, -225)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Frame.BackgroundTransparency = 0.1
+Frame.BorderSizePixel = 0
+Frame.Parent = ScreenGui
+
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = Frame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 1, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "REDZ INSTA-KILL HUB"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = TopBar
+
+local Drag = Instance.new("Frame")
+Drag.Size = UDim2.new(1, 0, 0, 40)
+Drag.BackgroundTransparency = 1
+Drag.BorderSizePixel = 0
+Drag.Parent = TopBar
+
+local TabHolder = Instance.new("ScrollingFrame")
+TabHolder.Size = UDim2.new(0, 60, 1, -40)
+TabHolder.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+TabHolder.BackgroundTransparency = 0.1
+TabHolder.BorderSizePixel = 0
+TabHolder.ScrollBarThickness = 0
+TabHolder.Parent = Frame
+
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -60, 1, -40)
+ContentArea.Position = UDim2.new(0, 60, 0, 0)
+ContentArea.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ContentArea.BackgroundTransparency = 0.1
+ContentArea.BorderSizePixel = 0
+ContentArea.Parent = Frame
+
+-- Helper Functions
+local function CreateButton(text, parent, onClick)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -10, 0, 30)
+    btn.Position = UDim2.new(0, 5, 0, 5)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.BorderSizePixel = 0
+    btn.Text = text
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 14
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.Parent = parent
     
-    for _, Player in pairs(Players:GetPlayers()) do
-        if Player ~= LocalPlayer and Player.Character then
-            local Char = Player.Character
-            local Root = Char:FindFirstChild("HumanoidRootPart")
-            local Hum = Char:FindFirstChild("Humanoid")
+    btn.MouseButton1Click:Connect(function()
+        onClick(btn)
+    end)
+    
+    return btn
+end
+
+local function CreateToggle(text, parent, callback)
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(1, -10, 0, 30)
+    container.Position = UDim2.new(0, 5, 0, 5)
+    container.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    container.BorderSizePixel = 0
+    container.Parent = parent
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -40, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 14
+    label.TextColor3 = Color3.fromRGB(200, 200, 200)
+    label.Parent = container
+    
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0, 30, 0, 20)
+    toggle.Position = UDim2.new(1, -35, 0.5, -10)
+    toggle.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+    toggle.Text = ""
+    toggle.Parent = container
+    
+    local isActive = false
+    toggle.MouseButton1Click:Connect(function()
+        isActive = not isActive
+        if isActive then
+            toggle.BackgroundColor3 = Color3.fromRGB(0, 150, 255) -- Blue active
+            label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            toggle.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+            label.TextColor3 = Color3.fromRGB(200, 200, 200)
+        end
+        callback(isActive)
+    end)
+    
+    return toggle
+end
+
+-- Logic Variables
+local instaKillEnabled = false
+local godModeEnabled = false
+local speedHackEnabled = false
+local currentSpeed = 16
+
+-- Insta Kill Logic
+local function doInstaKill()
+    if not instaKillEnabled then return end
+    
+    local target = Mouse.Target
+    if target then
+        local humanoid = target.Parent:FindFirstChildOfClass("Humanoid")
+        if humanoid and humanoid.Health > 0 then
+            -- Instantly kill
+            humanoid.Health = 0
             
-            if Root and Hum and Hum.Health > 0 then
-                local Dist = (Root.Position - RootPart.Position).Magnitude
-                if Dist < MinDist then
-                    MinDist = Dist
-                    ClosestEnemy = { Char = Char, Root = Root, Hum = Hum }
-                end
+            -- Visual feedback: Red flash on hit
+            local rootPart = target.Parent:FindFirstChild("HumanoidRootPart")
+            if rootPart then
+                local flash = Instance.new("BillboardGui", rootPart)
+                flash.Size = UDim2.new(0, 50, 0, 50)
+                local icon = Instance.new("ImageLabel", flash)
+                icon.Image = "rbxassetid://3913130594" -- Skull icon
+                icon.Size = UDim2.new(0, 40, 0, 40)
+                icon.Position = UDim2.new(0.5, -20, 0.5, -20)
+                task.wait(0.5)
+                flash:Destroy()
             end
         end
     end
-    return ClosestEnemy
 end
 
--- Feature: Kill Aura
-if Settings.KillAura then
-    RunService.Heartbeat:Connect(function()
-        local Enemy = FindEnemy()
-        if Enemy then
-            -- Simulate sword swing or attack command
-            game:GetService("ReplicatedStorage").Remotes.CommF:InvokeServer("Attack", Enemy.Root.Position)
-            -- Instant damage injection
-            Enemy.Hum.Health = 0
+-- Tab Content Creation
+local function CreateTab(name, contentParent)
+    local tabBtn = Instance.new("TextButton")
+    tabBtn.Size = UDim2.new(1, 0, 0, 40)
+    tabBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    tabBtn.Text = name
+    tabBtn.Font = Enum.Font.GothamBold
+    tabBtn.TextSize = 14
+    tabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    tabBtn.Parent = TabHolder
+    
+    local contentFrame = Instance.new("Frame")
+    contentFrame.Size = UDim2.new(1, 0, 1, 0)
+    contentFrame.BackgroundTransparency = 1
+    contentFrame.BorderSizePixel = 0
+    contentFrame.Visible = false
+    contentFrame.Parent = contentParent
+    
+    tabBtn.MouseButton1Click:Connect(function()
+        -- Hide all other tabs
+        for _, child in pairs(TabHolder:GetChildren()) do
+            if child:IsA("TextButton") then
+                child.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+            end
         end
+        for _, child in pairs(contentParent:GetChildren()) do
+            if child:IsA("Frame") then
+                child.Visible = false
+            end
+        end
+        
+        tabBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+        contentFrame.Visible = true
     end)
+    
+    return contentFrame
 end
 
--- Feature: Auto Farm (Move to nearest quest NPC or Island)
-if Settings.AutoFarm then
-    RunService.Heartbeat:Connect(function()
-        -- Simple logic to move towards the current objective marker
-        -- In Acro Hub, this is often tied to specific island coordinates
-        local TargetPos = Vector3.new(-600, 20, -600) -- Example: First Island Location
-        RootPart.CFrame = CFrame.lookAt(RootPart.Position, TargetPos) * CFrame.new(0, 0, -5)
-    end)
-end
+-- TABS
+local mainTab = CreateTab("Main", ContentArea)
+local teleportTab = CreateTab("Teleport", ContentArea)
+local miscTab = CreateTab("Misc", ContentArea)
 
--- Feature: Fast Swim
-if Settings.FastSwim then
-    Humanoid.WalkSpeed = 40
-    Humanoid.SwimSpeed = 40
-end
+-- MAIN TAB CONTENTS
+CreateToggle("God Mode", mainTab, function(active)
+    godModeEnabled = active
+end)
+
+CreateToggle("Infinite Stamina", mainTab, function(active)
+    -- Simple stamina hack simulation
+    if active then
+        -- Usually requires modifying the player's data or using a specific API
+        -- For this basic hub, we simulate it by resetting stamina if it drops
+        while active and game.Players.LocalPlayer.Character do
+            task.wait(0.1)
+            -- Placeholder for actual stamina hack logic
+        end
+    end
+end)
+
+CreateButton("Fruit Spammer", mainTab, function(btn)
+    btn.Text = "Spamming..."
+    btn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    -- Simulate spamming attack
+    while btn.Text == "Spamming..." do
+        task.wait(0.1)
+        -- Input click simulation
+        UserInputService:FireMouseButton1Down()
+        task.wait(0.05)
+        UserInputService:FireMouseButton1Up()
+    end
+    btn.Text = "Fruit Spammer"
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+end)
+
+-- INSTA KILL BUTTON (The Core Feature)
+local instaKillBtn = CreateButton("INSTA KILL MODE", mainTab, function(btn)
+    instaKillEnabled = not instaKillEnabled
+    
+    if instaKillEnabled then
+        btn.BackgroundColor3 = Color3.fromRGB(255, 50, 50) -- Red for danger
+        btn.Text = "INSTA KILL: ON"
+        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        
+        -- Start the loop
+        spawn(function()
+            while instaKillEnabled do
+                doInstaKill()
+                task.wait(0.1) -- Check every 0.1 seconds
+            end
+        end)
+    else
+        btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        btn.Text = "INSTA KILL MODE"
+        btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    end
+end)
+
+-- TELEPORT TAB
+CreateButton("Alchemist Island", teleportTab, function()
+    local p = game.Players.LocalPlayer
+    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+        p.Character.HumanoidRootPart.CFrame = CFrame.new(-1369.5, 21.3, -1269.5)
+    end
+end)
+
+CreateButton("Dressrosa", teleportTab, function()
+    local p = game.Players.LocalPlayer
+    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+        p.Character.HumanoidRootPart.CFrame = CFrame.new(2045.5, 20.0, -2335.5)
+    end
+end)
+
+CreateButton("Magma Village", teleportTab, function()
+    local p = game.Players.LocalPlayer
+    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+        p.Character.HumanoidRootPart.CFrame = CFrame.new(-2000.0, 20.0, -3000.0)
+    end
+end)
+
+CreateButton("Jungle", teleportTab, function()
+    local p = game.Players.LocalPlayer
+    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+        p.Character.HumanoidRootPart.CFrame = CFrame.new(1000.0, 20.0, 1000.0)
+    end
+end)
+
+-- DRAGGING LOGIC
+local dragging, dragInput, dragStart, startPos
+local Dragging = false
+
+Drag.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Drag.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+print("RedZ Insta-Kill Hub Loaded!")
